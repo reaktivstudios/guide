@@ -155,15 +155,52 @@
 				margin-bottom: 18px;
 			}
 			.article-meta {
-				display: inline-flex;
+				display: flex;
+				align-items: center;
+				flex-wrap: wrap;
+				gap: 0.5em 1.5em;
 				margin-bottom: 18px;
-				gap: 1em;
+
+				// The copy link button.
+				.copy-link {
+					gap: 0.5ch;
+					height: auto;
+					padding: 0;
+					font-size: inherit;
+					text-decoration: none;
+
+					&:hover,
+					&:focus-visible {
+						text-decoration: underline;
+					}
+
+					&.is-copied {
+						color: #007017;
+					}
+				}
+
 				.guide-type-terms {
+					display: flex;
+					flex-wrap: wrap;
+					gap: 0.5em 1.5em;
+					margin: 0;
+					padding: 0;
+					list-style: none;
+
 					li {
 						display: inline-flex;
 						align-items: center;
 						gap: 0.5ch;
+						margin: 0;
 					}
+				}
+
+				// Match the size of the icons.
+				svg {
+					width: 20px;
+					height: 20px;
+					flex-shrink: 0;
+					fill: currentcolor;
 				}
 			}
 
