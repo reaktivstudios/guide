@@ -67,6 +67,7 @@ class Guide extends Base {
 
 		add_action( 'pre_get_posts', [ $this, 'limit_post_access' ] );
 		add_filter( 'post_type_link', [ $this, 'post_type_link' ], 10, 2 );
+		add_filter( 'map_meta_cap', [ $this, 'lock_synced_docs' ], 10, 4 );
 	}
 
 	/**
@@ -132,39 +133,42 @@ class Guide extends Base {
 	/**
 	 * Do not allow editing or deleting docs that have the notion_id post meta.
 	 *
-	 * @param  array $all_caps All capabilities.
-	 * @param  array $caps     Capabilities.
-	 * @param  array $args     Arguments.
-	 * @return array
+	 * These docs are replaced by the Notion sync, so edits made here would be lost.
+	 * This maps the meta capabilities rather than the primitive ones so it applies
+	 * regardless of the capability type the post type uses, and to every user.
+	 *
+	 * @param  string[] $caps    Primitive capabilities required.
+	 * @param  string   $cap     The meta capability being checked.
+	 * @param  int      $user_id The user ID.
+	 * @param  array    $args    Additional arguments. The first is the post ID.
+	 * @return string[]
 	 */
-	public function user_has_cap( $all_caps, $caps, $args ) {
-		$post_id = $args[2] ?? 0;
-
-		if ( ! $post_id || 1 === (int) $post_id ) {
-			return $all_caps;
+	public function lock_synced_docs( $caps, $cap, $user_id, $args ) {
+		if ( ! in_array( $cap, [ 'edit_post', 'delete_post' ], true ) ) {
+			return $caps;
 		}
 
-		$limited_cap = $args[0] ?? '';
+		$post_id = (int) ( $args[0] ?? 0 );
 
-		if ( 'delete_post' !== $limited_cap && 'edit_post' !== $limited_cap ) {
-			return $all_caps;
+		if ( ! $post_id || get_post_type( $post_id ) !== $this->post_type_name ) {
+			return $caps;
 		}
 
-		if ( get_post_type( $post_id ) !== $this->post_type_name ) {
-			return $all_caps;
+		if ( ! get_post_meta( $post_id, 'notion_id', true ) ) {
+			return $caps;
 		}
 
-		$notion_id = get_post_meta( $post_id, 'notion_id', true );
-
-		if ( $notion_id ) {
-			$all_caps['edit_published_pages']   = false;
-			$all_caps['edit_others_pages']      = false;
-			$all_caps['edit_pages']             = false;
-			$all_caps['delete_pages']           = false;
-			$all_caps['delete_published_pages'] = false;
+		/**
+		 * Filters whether docs synced from Notion are locked from editing and deleting.
+		 *
+		 * @param bool $lock    Whether to lock the doc. Default true.
+		 * @param int  $post_id The post ID.
+		 */
+		if ( ! apply_filters( 'rkv_site_guide_lock_synced_docs', true, $post_id ) ) {
+			return $caps;
 		}
 
-		return $all_caps;
+		return [ 'do_not_allow' ];
 	}
 
 	/**

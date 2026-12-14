@@ -23,6 +23,9 @@ export const AdminInterface = () => {
 		status,
 	} = useEntityRecords('postType', 'site-guide', {
 		per_page: -1,
+		// Articles synced from Notion are locked from editing, and the edit context only
+		// returns posts the user can edit. The view context returns the rendered content.
+		context: 'view',
 	});
 
 	if (!hasResolved) return <Spinner />;
