@@ -81,7 +81,7 @@ export const AdminArticle = ({ currentPost }) => {
 			</div>
 			<div
 				dangerouslySetInnerHTML={{
-					__html: currentPost.content.raw.trim(),
+					__html: currentPost.content.rendered.trim(),
 				}}
 				className="single-content"
 			></div>

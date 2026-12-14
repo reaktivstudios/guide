@@ -49,7 +49,7 @@ describe('AdminCard', () => {
             id: 1,
             link: 'https://example.com/post-1',
             title: { rendered: 'Post 1' },
-            content: { raw: 'Content 1' },
+            content: { rendered: 'Content 1' },
             modified: '2023-10-01T12:00:00',
         };
 
@@ -80,8 +80,8 @@ describe('AdminCard', () => {
 describe('AdminCards', () => {
     it('should render AdminCard components for each post and handle clicks correctly', () => {
         const posts = [
-            { slug: 'post-1', title: { rendered: 'Post 1' }, content: { raw: '<p>Content 1</p>' }, modified: '2023-10-01T12:34:56Z' },
-            { slug: 'post-2', title: { rendered: 'Post 2' }, content: { raw: '<p>Content 2</p>' }, modified: '2023-10-02T12:34:56Z' },
+            { slug: 'post-1', title: { rendered: 'Post 1' }, content: { rendered: '<p>Content 1</p>' }, modified: '2023-10-01T12:34:56Z' },
+            { slug: 'post-2', title: { rendered: 'Post 2' }, content: { rendered: '<p>Content 2</p>' }, modified: '2023-10-02T12:34:56Z' },
         ];
 
         const navigate = jest.fn();
@@ -94,7 +94,7 @@ describe('AdminCards', () => {
             expect(cardTitle).toBeInTheDocument();
 
             const cardContent = screen.getByText((content, element) => {
-                return element.tagName.toLowerCase() === 'p' && content.includes(post.content.raw.replace(/<[^>]+>/g, ''));
+                return element.tagName.toLowerCase() === 'p' && content.includes(post.content.rendered.replace(/<[^>]+>/g, ''));
             });
             expect(cardContent).toBeInTheDocument();
 

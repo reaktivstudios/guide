@@ -72,7 +72,7 @@ export const AdminCard = ({ post, onClick }) => {
 			</CardHeader>
 			<CardBody
 				dangerouslySetInnerHTML={{
-					__html: post.content.raw.trim(),
+					__html: post.content.rendered.trim(),
 				}}
 			></CardBody>
 			<CardFooter>
